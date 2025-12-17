@@ -1,0 +1,12 @@
+version: '3.8'
+services:
+  backend:
+    container_name: wms-backend
+    build:
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - '9098:9098'
+    volumes:
+      - /home/ubuntu/wms-uploads:/app/files
+      - ~/mks/logs/wms-be:/app/log

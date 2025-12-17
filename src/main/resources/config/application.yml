@@ -1,0 +1,294 @@
+# ===================================================================
+# Spring Boot configuration.
+#
+# This configuration will be overridden by the Spring profile you use,
+# for example application-dev.yml if you use the "dev" profile.
+#
+# More information on profiles: https://www.jhipster.tech/profiles/
+# More information on configuration properties: https://www.jhipster.tech/common-application-properties/
+# ===================================================================
+
+# ===================================================================
+# Standard Spring Boot properties.
+# Full reference is available at:
+# http://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html
+# ===================================================================
+
+---
+# Conditionally disable springdoc on missing api-docs profile
+spring:
+  config:
+    activate:
+      on-profile: '!api-docs'
+  kafka:
+    bootstrap-servers: 192.168.1.28:9092
+springdoc:
+  api-docs:
+    enabled: false
+---
+management:
+  endpoints:
+    web:
+      base-path: /management
+      exposure:
+        include:
+          - configprops
+          - env
+          - health
+          - info
+          - jhimetrics
+          - jhiopenapigroups
+          - logfile
+          - loggers
+          - prometheus
+          - threaddump
+          - liquibase
+  endpoint:
+    health:
+      show-details: when_authorized
+      roles: 'ROLE_ADMIN'
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
+    jhimetrics:
+      enabled: true
+  info:
+    git:
+      mode: full
+    env:
+      enabled: true
+  health:
+    mail:
+      enabled: false # When using the MailService, configure an SMTP server and set this to true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+        step: 60
+    enable:
+      http: true
+      jvm: true
+      logback: true
+      process: true
+      system: true
+    distribution:
+      percentiles-histogram:
+        all: true
+      percentiles:
+        all: 0, 0.5, 0.75, 0.95, 0.99, 1.0
+    tags:
+      application: ${spring.application.name}
+    web:
+      server:
+        request:
+          autotime:
+            enabled: true
+
+spring:
+  application:
+    name: WMS
+  profiles:
+    # The commented value for `active` can be replaced with valid Spring profiles to load.
+    # Otherwise, it will be filled in by maven when building the JAR file
+    # Either way, it can be overridden by `--spring.profiles.active` value passed in the commandline or `-Dspring.profiles.active` set in `JAVA_OPTS`
+    active: prod
+    group:
+      dev:
+        - dev
+        - api-docs
+        # Uncomment to activate TLS for the dev profile
+        #- tls
+  cloud:
+    stream:
+      kafka:
+        binder:
+          replicationFactor: 1
+          auto-create-topics: true
+          brokers: 222.252.25.37:9092, 222.252.25.37:9093
+
+  jmx:
+    enabled: false
+  data:
+    jpa:
+      repositories:
+        bootstrap-mode: deferred
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.type.preferred_instant_jdbc_type: TIMESTAMP
+      hibernate.id.new_generator_mappings: true
+      hibernate.connection.provider_disables_autocommit: true
+      hibernate.cache.use_second_level_cache: false
+      hibernate.cache.use_query_cache: false
+      hibernate.generate_statistics: false
+      # modify batch size as necessary
+      hibernate.jdbc.batch_size: 25
+      hibernate.order_inserts: true
+      hibernate.order_updates: true
+      hibernate.query.fail_on_pagination_over_collection_fetch: true
+      hibernate.query.in_clause_parameter_padding: true
+    hibernate:
+      ddl-auto: update
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+  messages:
+    basename: i18n/messages
+  main:
+    allow-bean-definition-overriding: true
+  mvc:
+    problemdetails:
+      enabled: true
+  task:
+    execution:
+      thread-name-prefix: wms-task-
+      pool:
+        core-size: 2
+        max-size: 50
+        queue-capacity: 10000
+    scheduling:
+      thread-name-prefix: wms-scheduling-
+      pool:
+        size: 2
+  thymeleaf:
+    mode: HTML
+  output:
+    ansi:
+      console-available: true
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+  max-http-header-size: 20000KB
+
+springdoc:
+  show-actuator: true
+
+# Properties to be exposed on the /info management endpoint
+info:
+  # Comma separated list of profiles that will trigger the ribbon to show
+  display-ribbon-on-profiles: 'dev'
+
+# ===================================================================
+# JHipster specific properties
+#
+# Full reference is available at: https://www.jhipster.tech/common-application-properties/
+# ===================================================================
+
+jhipster:
+  clientApp:
+    name: 'wmsApp'
+  # By default CORS is disabled. Uncomment to enable.
+  cors:
+    allowed-origins: '*'
+    allowed-methods: '*'
+    allowed-headers: '*'
+    exposed-headers: 'Authorization,Link,X-Total-Count,X-${jhipster.clientApp.name}-alert,X-${jhipster.clientApp.name}-error,X-${jhipster.clientApp.name}-params'
+    allow-credentials: true
+    max-age: 1800
+  mail:
+    from: WMS@localhost
+  api-docs:
+    default-include-pattern: ${server.servlet.context-path:}/api/**
+    management-include-pattern: ${server.servlet.context-path:}/management/**
+    title: WMS API
+    description: WMS API documentation
+    version: 0.0.1
+    terms-of-service-url:
+    contact-name:
+    contact-url:
+    contact-email:
+    license: unlicensed
+    license-url:
+  security:
+    oauth2:
+      audience:
+        - account
+        - api://default
+
+# ===================================================================
+# Application specific properties
+# Add your own application properties here, see the ApplicationProperties class
+# to have type-safe configuration, like in the JHipsterProperties above
+#
+# More documentation is available at:
+# https://www.jhipster.tech/common-application-properties/
+# ===================================================================
+
+# application:
+file:
+  path: ./files/
+#mdm:
+#  api:
+#    customer: http://dev.apimksmart.xfactory.vn/mdm/api/customers
+#    product: http://dev.apimksmart.xfactory.vn/mdm/api/products
+#    user: http://dev.apimksmart.xfactory.vn/mdm/api/users
+#    vendorParam: http://dev.apimksmart.xfactory.vn/mdm/api/vendors/wms/
+#    employee: http://dev.apimksmart.xfactory.vn/mdm/api/employee
+#
+#aps:
+#  api:
+#    wo: http://dev.apimksmart.xfactory.vn/aps/api/work-orders/wms
+#    approveDnl: http://dev.apimksmart.xfactory.vn/aps/services/api/dnlnvl/approve/
+#    sell-order: http://dev.apimksmart.xfactory.vn/aps/api/sell-order
+#    sell-order-list-order-product: http://dev.apimksmart.xfactory.vn/aps/api/sell-order/list-order-product
+#    update-work-order-status: http://dev.apimksmart.xfactory.vn/aps/api/work-orders/wms-update/
+#    update-work-order-export-status: http://dev.apimksmart.xfactory.vn/aps/api/work-orders/wms-export-materials?woCode=
+#
+#qms:
+#  api:
+#    addIqcRequest: http://dev.apimksmart.xfactory.vn/qms/api/iqc-request-import/create
+#    deleteIqcRequest: http://dev.apimksmart.xfactory.vn/qms/api/iqc-request-import/delete/
+#    iqcRequestAgain: http://dev.apimksmart.xfactory.vn/qms/api/iqc-request-import/requestAgain/
+#    updateIqcRequestStatus: http://dev.apimksmart.xfactory.vn/qms/store-check/update-status-import-request
+#
+#keycloak_mdm:
+#  baseUrl: https://sso.xfactory.vn/auth
+#  realm: Facenet
+#  clientId: mrp_backend
+#  clientSecret: mrp_backend
+#  username: integration_aps
+#  password: Facenet@2023
+#
+#keycloak_qms:
+#  baseUrl: https://sso.xfactory.vn/auth
+#  realm: Facenet
+#  clientId: qms_mk
+#  clientSecret: mrp_backend
+#  username: integration_aps
+#  password: Facenet@2023
+#
+#keycloak_aps:
+#  baseUrl: https://sso.xfactory.vn/auth
+#  realm: Facenet
+#  clientId: mk_aps_backend
+#  clientSecret: 511H0q2CFJyYBxzIK6g3Nv7Z2S7QtBjK
+#  username: integration_aps
+#  password: Facenet@2023
+#mail:
+#  smtp:
+#    auth: true
+#    starttls:
+#      enable: false
+#    ssl:
+#      enable: false
+#      protocols: TLSv1.2
+#      trust: smtp.gmail.com
+#    host: mail.facenet.vn
+#    port: 587
+#    email: tungbq@facenet.vn
+#    password: Facenet@123
+#  group: APS_GROUP_CONFIG_EMAIL
+#  linkWmsMksmart: http://dev.mksmart.xfactory.vn/wms

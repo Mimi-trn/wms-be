@@ -1,0 +1,185 @@
+# ===================================================================
+# Spring Boot configuration for the "prod" profile.
+#
+# This configuration overrides the application.yml file.
+#
+# More information on profiles: https://www.jhipster.tech/profiles/
+# More information on configuration properties: https://www.jhipster.tech/common-application-properties/
+# ===================================================================
+
+# ===================================================================
+# Standard Spring Boot properties.
+# Full reference is available at:
+# http://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html
+# ===================================================================
+
+logging:
+  level:
+    ROOT: INFO
+    tech.jhipster: INFO
+    org.hibernate.SQL: DEBUG
+    com.facenet.wms: TRACE
+
+management:
+  prometheus:
+    metrics:
+      export:
+        enabled: false
+
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: mymy321
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      poolName: Hikari
+      auto-commit: false
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useServerPrepStmts: true
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: public
+
+  # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
+  liquibase:
+    contexts: prod
+    enabled: false
+  messages:
+    cache-duration: PT1S # 1 second, see the ISO 8601 standard
+  thymeleaf:
+    cache: true
+  kafka:
+    bootstrap-servers: 192.168.1.28:9092
+    listener:
+      missing-topics-fatal: false
+    group-notif: group-notif
+    max-poll-records: 100
+    max-poll-interval-ms: 300000
+    session-timeout-ms: 300000
+    enable-auto-commit: true
+  security:
+    oauth2:
+      client:
+        provider:
+          oidc:
+            issuer-uri: http://14.177.233.226:8444/auth/realms/Facenet
+        registration:
+          oidc:
+            client-id: wms_local
+            client-secret: G78LG5AN9F8vtG0hHugkdZz901TYPCw3
+            scope: openid, profile, email, offline_access # last one for refresh tokens
+
+keycloak:
+  auth-server-url: http://14.177.233.226:8444/auth
+  realm: master
+  resource: admin-cli
+  credentials:
+    username: admin
+    password: 'admin'
+  app:
+    realm: Facenet
+
+producer:
+  kafka:
+    topic-name: wms-notification
+
+server:
+  port: 9098
+
+jhipster:
+  cors:
+    allowed-origins: 'http://localhost:4200,http://192.168.10.203:4000,http://192.168.10.204:4500,http://192.168.10.205:4200,http://192.168.10.203:4300,http://192.168.10.206:4100,http://192.168.10.205:9098,http://192.168.10.203:10068,http://192.168.10.206:8504,http://192.168.10.204:10320,http://fcim.mksmart.com.vn,https://fcim.mksmart.com.vn,http://14.177.233.226:10068,http://14.177.233.226:8504,http://14.177.233.226:10320,http://14.177.233.226:4200'
+    # Enable CORS when running in GitHub Codespaces
+    allowed-origin-patterns: 'https://*.githubpreview.dev'
+    allowed-methods: '*'
+    allowed-headers: '*'
+    exposed-headers: 'Authorization,Link,X-Total-Count,X-${jhipster.clientApp.name}-alert,X-${jhipster.clientApp.name}-error,X-${jhipster.clientApp.name}-params'
+    allow-credentials: true
+    max-age: 1800
+
+# application:
+websocket:
+  config:
+    allowedOrigins: http://192.168.10.205:4200
+
+mdm:
+  api:
+    customer: http://192.168.10.203:10068/api/customers
+    product: http://192.168.10.203:10068/api/products
+    user: http://192.168.10.203:10068/api/users
+    vendorParam: http://192.168.10.203:10068/api/vendors/wms/
+    employee: http://192.168.10.203:10068/api/employee
+    itemInfo: http://192.168.10.203:10068/api/coitt/info/
+
+aps:
+  api:
+    wo: http://192.168.10.204:10320/api/work-orders/wms
+    approveDnl: http://192.168.10.204:10320/services/api/dnlnvl/approve/
+    sell-order: http://192.168.10.204:10320/api/sell-order
+    sell-order-list-order-product: http://192.168.10.204:10320/api/sell-order/list-order-product
+    update-work-order-status: http://192.168.10.204:10320/api/work-orders/wms-update/
+    update-work-order-export-status: http://192.168.10.204:10320/api/work-orders/wms-export-materials?woCode=
+    update-work-order-export-status-v2: http://192.168.10.204:10320/api/work-orders/wms-export-materials/v2?woCode=
+    importedWo: http://192.168.10.204:10320/api/work-orders/update-status-imported
+    update-wo-importing: http://192.168.10.204:10320/api/work-orders/update-status-importing
+
+qms:
+  api:
+    addIqcRequest: http://192.168.10.206:8504/api/iqc-request-import/create
+    deleteIqcRequest: http://192.168.10.206:8504/api/iqc-request-import/delete/
+    iqcRequestAgain: http://192.168.10.206:8504/api/iqc-request-import/requestAgain/
+    updateIqcRequestStatus: http://192.168.10.206:8504/store-check/update-status-import-request
+    notiWarehouseImportIQCDone: http://192.168.10.206:8504/api/notify/wms-import-iqc-done
+    notiWarehouseImportFinalQCDone: http://192.168.10.206:8504/api/notify/wms-import-finalqc-done
+
+keycloak_mdm:
+  baseUrl: http://14.177.233.226:8444/auth
+  realm: Facenet
+  clientId: mrp_backend
+  clientSecret: mrp_backend
+  username: mdm_admin
+  password: 123456
+
+keycloak_qms:
+  baseUrl: http://14.177.233.226:8444/auth
+  realm: Facenet
+  clientId: qms_mk
+  clientSecret: mrp_backend
+  username: qms_admin
+  password: 123456
+
+keycloak_aps:
+  baseUrl: http://14.177.233.226:8444/auth
+  realm: Facenet
+  clientId: mrp_backend
+  clientSecret: 5SODAjwaTAFrxg2cHnQO1gJuJPMfMPef
+  username: aps_admin
+  password: 123456
+
+mail:
+  smtp:
+    auth: true
+    starttls:
+      enable: false
+    ssl:
+      enable: false
+      protocols: TLSv1.2
+      trust: smtp.gmail.com
+    host: mail.facenet.vn
+    port: 587
+    email: tungbq@facenet.vn
+    password: Facenet@123
+  group: APS_GROUP_CONFIG_EMAIL
+  linkWmsMksmart: http://14.177.233.226:9098
