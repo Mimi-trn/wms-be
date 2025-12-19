@@ -128,6 +128,7 @@ public class ImportRequestPurchaseService {
         purchaseOrderEntity.setStatus(1);
         importRequestEntity.setIqcStatus(1);
         importRequestEntity.setStatus(Constants.IQC.STATUS_SENT);
+        importRequestEntity.setRequestExpirationDate(textInput.getImportRequestDTO().getRequestExpirationDate());
 
         purchaseOrderRepository.save(purchaseOrderEntity);
         importRequestRepository.save(importRequestEntity);

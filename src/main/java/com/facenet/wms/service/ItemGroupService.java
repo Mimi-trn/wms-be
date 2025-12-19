@@ -181,7 +181,7 @@ public class ItemGroupService {
         );
     }
 
-    @Scheduled(cron = "0 15 11 * * ?")
+    @Scheduled(cron = "0 15 9 * * ?")
     public ResponseEntity<?> warning() {
 
         List<ItemGroupEntity> itemGroupEntityList = itemGroupRepository.findAllByItemCode();
@@ -193,7 +193,7 @@ public class ItemGroupService {
                 totalStock += stock.getStockLocationQuantity();
             }
 
-            if (totalStock < 50.0) {
+            if (totalStock < 100.0) {
                 // Tạo cảnh báo
                 WarningEntity warningEntity = new WarningEntity();
                 warningEntity.setWarningCode(UUID.randomUUID().toString().substring(0,6));

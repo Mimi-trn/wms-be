@@ -131,7 +131,7 @@ public interface ItemRepository extends JpaRepository<ItemEntity, Integer> {
             JOIN VendorEntity v ON i.vendorCode = v.vendorCode
             JOIN ItemGroupEntity ig ON ig.itemCode = i.productCode
             JOIN GrnEntity g ON i.grnCode = g.grnCode
-            WHERE g.poCode is not null AND i.createdAt BETWEEN :start AND :end and i.grnCode is not null AND (:vendorCode IS NULL OR :vendorCode = '' OR i.vendorCode = :vendorCode )
+            WHERE i.actualQuantity != 0 AND g.poCode is not null AND i.createdAt BETWEEN :start AND :end and i.grnCode is not null AND (:vendorCode IS NULL OR :vendorCode = '' OR i.vendorCode = :vendorCode )
             GROUP BY
                 i.productCode,
                 ig.itemName,
@@ -158,7 +158,7 @@ public interface ItemRepository extends JpaRepository<ItemEntity, Integer> {
             JOIN VendorEntity v ON i.vendorCode = v.vendorCode
             JOIN ItemGroupEntity ig ON ig.itemCode = i.productCode
             JOIN GrnEntity g ON i.grnCode = g.grnCode
-            WHERE g.poCode is not null AND i.grnCode is not null AND (:vendorCode IS NULL OR :vendorCode = '' OR i.vendorCode = :vendorCode )
+            WHERE i.actualQuantity != 0 AND g.poCode is not null AND i.grnCode is not null AND (:vendorCode IS NULL OR :vendorCode = '' OR i.vendorCode = :vendorCode )
             GROUP BY
                 i.productCode,
                 ig.itemName,
